@@ -14,7 +14,7 @@ def timezone_of(latitude, longitude):
     return ZoneInfo(tzname)
 
 
-def pointing(latitude, longitude, year, month, day, hour, minute, delay, num_points, long_increment, lat_increment):
+def pointing(latitude, longitude, year, month, day, hour, minute, delay, num_points, lat_increment, long_increment):
     year, month, day = int(year), int(month), int(day)
     hour, minute, delay = int(hour), int(minute), int(delay)
     num_points, long_increment, lat_increment = int(num_points), int(long_increment), int(lat_increment)

@@ -9,6 +9,7 @@ import glob #for compressing the zip files to import into jupyter hub
 import shutil
 import webbrowser
 from tkinter import messagebox
+from chart.azalt import pointing, azalt
 
 customtkinter.set_appearance_mode("Light")  # Modes: system (default), light, dark
 customtkinter.set_default_color_theme("blue")  # Themes: blue (default), dark-blue, green
@@ -310,12 +311,84 @@ def open_pointing_calculator():
     window.title("Pointing Calculator")
     window.geometry("500x300")
 
-    scroll = customtkinter.CTkScrollableFrame(master = window, width = 760, height = 440)
+    scroll = customtkinter.CTkScrollableFrame(master = window, width = 460, height = 260)
     scroll.pack(fill = "both", expand = True, padx = 10, pady = 10)
     
-    # === Row 0-1: Lat-Long
-    latitude_label = customtkintergit status.CTkLabel(scroll, text = "Latitude:")
+    # === Row 0-1: Lat-Long ===#
+    latitude_label = customtkinter.CTkLabel(scroll, text = "Latitude:", justify="left")
+    latitude_label.grid(row = 0, column = 0, sticky = "w", padx=10, pady=5)
+    latitude_entry = customtkinter.CTkEntry(scroll, placeholder_text = "e.g.: 40.7128", width = 150)
+    latitude_entry.grid(row = 1, column = 0, sticky = "w", padx=10, pady=5)
     
+    longitude_label = customtkinter.CTkLabel(scroll, text = "Longitude:", justify="left")
+    longitude_label.grid(row = 0, column = 1, sticky = "w", padx=10, pady=5)
+    longitude_entry = customtkinter.CTkEntry(scroll, placeholder_text = "e.g.: -74.0060", width = 150)
+    longitude_entry.grid(row = 1, column = 1, sticky = "w", padx=10, pady=5)
+
+
+    #=== Row 2-3 Date-Time ===#
+    date_label = customtkinter.CTkLabel(scroll, text = "Date:", justify = "left")
+    date_label.grid(row = 2, column = 0, sticky = "w", padx = 10, pady = 5)
+    date_entry = customtkinter.CTkEntry(scroll, placeholder_text = "e.g.: 07-15-1943", width = 150)
+    date_entry.grid(row = 3, column = 0, sticky = "w", padx = 10, pady = 5)
+    
+    time_label = customtkinter.CTkLabel(scroll, text = "Time:", justify = "left")
+    time_label.grid(row = 2, column = 1, sticky = "w", padx = 10, pady = 5)
+    time_entry = customtkinter.CTkEntry(scroll, placeholder_text = "e.g.: 8:17 (24 hr)", width = 150)
+    time_entry.grid(row = 3, column = 1, sticky = "w", padx = 10, pady = 5)    
+
+
+    #=== Row 4-5 increments ===#
+    latitude_increment_label = customtkinter.CTkLabel(scroll, text = "Latitude Spacing\n(Degrees between points):", justify = "left")
+    latitude_increment_label.grid(row = 4, column = 0, sticky = "w", padx = 10, pady = 5)
+    latitude_increment_entry = customtkinter.CTkEntry(scroll, placeholder_text = "e.g.: 10", width = 150)
+    latitude_increment_entry.grid(row = 5, column = 0, sticky = "w", padx = 10, pady = 5)
+
+    longitude_increment_label = customtkinter.CTkLabel(scroll, text = "Longitude Spacing\n(Degrees between points):", justify = "left")
+    longitude_increment_label.grid(row = 4, column = 1, sticky = "w", padx = 10, pady = 5)
+    longitude_increment_entry = customtkinter.CTkEntry(scroll, placeholder_text = "e.g.: 10", width = 150)
+    longitude_increment_entry.grid(row = 5, column = 1, sticky = "w", padx = 10, pady = 5)
+
+
+    #=== Row 6-7 Num_points and Delay ===#
+    num_points_label = customtkinter.CTkLabel(scroll, text = "Number of Data Points:", justify = "left")
+    num_points_label.grid(row = 6, column = 0, sticky = "w", padx = 10, pady = 5)
+    num_points_entry = customtkinter.CTkEntry(scroll, placeholder_text = "e.g.: 5", width = 150)
+    num_points_entry.grid(row = 7, column = 0, sticky = "w", padx = 10, pady = 5)
+    
+    delay_label = customtkinter.CTkLabel(scroll, text = "Minutes until first point:", justify = "left")
+    delay_label.grid(row = 6, column = 1, sticky = "w", padx = 10, pady = 5)
+    delay_entry = customtkinter.CTkEntry(scroll, placeholder_text = "e.g.: 2 for 2 minutes", width = 150)
+    delay_entry.grid(row = 7, column = 1, sticky = "w", padx = 10, pady = 5)    
+
+    #=== Box where the AzAlt text goes ===#
+
+    AzAlt_box = customtkinter.CTkTextbox(scroll, width = 440, height = 150)
+    AzAlt_box.grid(row = 8, column = 0, columnspan = 2, sticky = "w", padx = 10, pady = 5)
+
+
+    def calculate():
+        date = date_entry.get().strip()
+        for i in ["-", "/", ".", " "]:
+            date = date.replace(i, "-")
+        month, day, year = date.split("-")
+
+        hour, minute = time_entry.get().strip().split(":")
+
+        results = pointing(latitude = latitude_entry.get(), longitude = longitude_entry.get(), year = year, month = month, day = day, hour = hour, minute = minute, delay = delay_entry.get(), num_points = num_points_entry.get(), lat_increment = latitude_increment_entry.get(), long_increment = longitude_increment_entry.get())
+
+        AzAlt = azalt(results)
+
+        AzAlt_box.delete("0.0", "end")
+        AzAlt_box.insert("0.0", AzAlt)
+
+
+
+    
+    #=== Calculate button ===#
+    Calculate_button = customtkinter.CTkButton(scroll, text = "Calculate", command = calculate)
+    Calculate_button.grid(row = 9, column = 0, columnspan = 2, sticky = "w", padx = 10, pady = 5)
+
 
 # below is the layout in the GUI
 mode_switch = customtkinter.CTkSwitch(master=app, text="Dark Mode", command=mode, onvalue="on", offvalue="off")
