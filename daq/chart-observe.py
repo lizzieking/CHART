@@ -305,6 +305,17 @@ def mode():
     else:
         customtkinter.set_appearance_mode("Light")
 
+def open_pointing_calculator():
+    window = customtkinter.CTkToplevel(app)
+    window.title("Pointing Calculator")
+    window.geometry("500x300")
+
+    scroll = customtkinter.CTkScrollableFrame(master = window, width = 760, height = 440)
+    scroll.pack(fill = "both", expand = True, padx = 10, pady = 10)
+    
+    # === Row 0-1: Lat-Long
+    latitude_label = customtkintergit status.CTkLabel(scroll, text = "Latitude:")
+    
 
 # below is the layout in the GUI
 mode_switch = customtkinter.CTkSwitch(master=app, text="Dark Mode", command=mode, onvalue="on", offvalue="off")
@@ -442,10 +453,13 @@ start_button = customtkinter.CTkButton(button_frame, text="Start", command=start
 stop_button = customtkinter.CTkButton(button_frame, text="Stop", command=stop)
 jupyter_button = customtkinter.CTkButton(button_frame, text="Open Jupyter Hub", command=open_jupyter)
 local_jupyter_button = customtkinter.CTkButton(button_frame, text="Open Local Jupyter", command=open_local_jupyter)
+pointing_button = customtkinter.CTkButton(button_frame, text = "Pointing Calculator", command = open_pointing_calculator)
+
 start_button.grid(row=0, column=0, padx=10)
 stop_button.grid(row=0, column=1, padx=10)
 jupyter_button.grid(row=0, column=2, padx=10)
 local_jupyter_button.grid(row=0, column=3, padx=10)
+pointing_button.grid(row = 0, column = 4, padx = 10)
 
 
 # Enhanced hint label
