@@ -27,7 +27,8 @@ setup_args = {
         'pandas',
         'ipywidgets',
         'scipy',
-        'timezonefinder'
+        'timezonefinder',
+        'geopy'
     ],
 }
 

@@ -4,6 +4,8 @@ from astropy.time import Time
 import astropy.units as u
 from zoneinfo import ZoneInfo
 from timezonefinder import TimezoneFinder
+from geopy.geocoders import Nominatim
+from geopy.exc import GeocoderServiceError
 
 # Converting Latitude and Longitude into a timezone so we can use UTC instead of local time
 # Thus allowing us to use the program without having to account for time zones manually
@@ -25,6 +27,23 @@ def pointing(latitude, longitude, year, month, day, hour, minute, delay, num_poi
     location = EarthLocation(lat = latitude * u.deg , lon = longitude * u.deg)
     sgr_a_gal = SkyCoord(ra = 266.41684 * u.deg, dec = -29.00781 * u.deg, frame='icrs').galactic
 
+    b0 = sgr_a_gal.b.deg
+    b_final = b0 + lat_increment * (num_points - 1)
+    if not -90 <= b_final <= 90:
+        # largest i >= 0 keeping b0 + lat_increment*i within +/-90 deg
+        if lat_increment > 0:
+            max_points = int((90 - b0) // lat_increment) + 1
+        elif lat_increment < 0:
+            max_points = int((-90 - b0) // lat_increment) + 1
+        else:
+            max_points = num_points
+        raise ValueError(
+            f"Galactic latitude reaches {b_final:.1f}° at point {num_points}, "
+            f"outside the valid ±90° range. With a latitude increment of "
+            f"{lat_increment}°, request at most {max_points} point(s)."
+        )
+
+    
     start = datetime(year, month, day, hour, minute, tzinfo = tz)
     step_size = 10
     results = []
@@ -61,7 +80,17 @@ def azalt(results):
         lines.append("")
     return "\n".join(lines)
 
-
+def gps(location):
+    geolocator = Nominatim(user_agent="CHART-telescope") 
+    try:
+        lat_long = geolocator.geocode(location)
+    except GeocoderServiceError:
+        raise ValueError("Need Internet connection for this feature :/\nPlease enter Latitude and Longitude Manually")
+    if lat_long is None:
+        raise ValueError(f"Could not find location: {location!r}. Try again.")
+    latitude = lat_long.latitude
+    longitude = lat_long.longitude
+    return latitude, longitude
 
 
 
